@@ -8,8 +8,12 @@ risk-coverage, alpha sweep, onset stratification), applied to the PRIMARY
 method (corrected MC Dropout). Class-conditional variance is also reported for
 legacy MC (comparison requested by Reviewer 2).
 
+Revision 5: bootstrap entries also store the original-sample estimate ("point"),
+which is what the manuscript and Figure 6 report; operating points are labelled
+as test-set (descriptive) thresholds. All other outputs are unchanged.
+
 Usage:
-  python scripts/seed42_detailed.py --run runs/seed42_pinned_a --out results/seed42_pinned_detailed.json
+  python scripts/seed42_detailed.py --run runs/seed42_pinned_a --out results/seed42_pinned_detailed_rev5.json
 """
 import argparse
 import json
@@ -40,7 +44,12 @@ def bootstrap(y, pr, n=2000, thr=0.5):
         acc["AUROC"].append(roc_auc_score(yb, pb)); acc["AUPRC"].append(average_precision_score(yb, pb))
         s, sp, pp, nv = op(yb, pb, thr)
         acc["Sens"].append(s); acc["Spec"].append(sp); acc["PPV"].append(pp); acc["NPV"].append(nv)
-    return {k: {"mean": float(np.mean(v)), "lo": float(np.percentile(v, 2.5)), "hi": float(np.percentile(v, 97.5))}
+    # point: original-sample estimate (all test stays); mean: mean over bootstrap resamples (not reported);
+    # lo/hi: percentile 95% interval over resamples
+    sens, spec, ppv, npv = op(y, pr, thr)
+    point = {"AUROC": roc_auc_score(y, pr), "AUPRC": average_precision_score(y, pr), "Sens": sens, "Spec": spec, "PPV": ppv, "NPV": npv}
+    return {k: {"point": float(point[k]), "mean": float(np.mean(v)), "lo": float(np.percentile(v, 2.5)), "hi": float(np.percentile(v, 97.5)),
+                "n_valid_resamples": len(v)}
             for k, v in acc.items()}
 
 
@@ -58,6 +67,9 @@ def calib(y, pr, bins=10):
 
 
 def operating_points(y, p):
+    # Thresholds are read from the TEST-set ROC curve (candidate thresholds = unique test-set probabilities;
+    # for each target, the threshold with the highest sensitivity among those reaching the target specificity
+    # on the test set). They are descriptive test-set operating points, not independently validated thresholds.
     out = {}
     for target in [0.80, 0.90, 0.95]:
         cands = []
@@ -72,7 +84,7 @@ def operating_points(y, p):
         if cands:
             cands.sort(key=lambda c: (-c[1], c[0]))
             s_, sn_, pp_, thr_, al_, tp_, fp_ = cands[0]
-            out[str(target)] = dict(achieved_spec=s_, sens=sn_, ppv=pp_, thr=thr_, alerts=al_, tp=tp_, fp=fp_,
+            out[str(target)] = dict(threshold_source="test set (descriptive)", achieved_spec=s_, sens=sn_, ppv=pp_, thr=thr_, alerts=al_, tp=tp_, fp=fp_,
                                     alerts_per_100=100 * al_ / len(y), false_alert_fraction=fp_ / al_ if al_ else None)
     return out
 

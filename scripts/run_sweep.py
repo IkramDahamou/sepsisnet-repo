@@ -8,9 +8,12 @@ CNN-BiLSTM weights: deterministic, legacy MC (bn_mode="batch") and corrected
 MC (bn_mode="inference", primary), MC seed = training seed; plus BiLSTM-only.
 
 Seeding scheme (--scheme), chosen from Stage 2 A1:
-  np_tf     : np.random.seed + tf.random.set_seed (Revision 3 seeds 7-42)
-  np_tf_py  : random.seed + np.random.seed + tf.random.set_seed
-              (Revision 3 run_multiseed_resume.py, seeds 55-115)
+  np_tf     : np.random.seed + tf.random.set_seed (as in the copies of the Revision 3
+              multi-seed scripts in its code release; diagnostic only)
+  np_tf_py  : random.seed + np.random.seed + tf.random.set_seed (as in the Revision 3
+              scripts that actually produced its deterministic sweep, all 10 seeds; see
+              table9_provenance/seeding_evidence.py -- Revision 5 correction: an earlier
+              version of this note attributed np_tf to Revision 3 seeds 7-42)
   keras_set_random_seed : keras.utils.set_random_seed(seed) (Python, NumPy,
               TF + Keras global SeedGenerator reset) -- APPROVED for Part B
 Thread pinning OMP_NUM_THREADS=1 and MKL_NUM_THREADS=1 must be set in the

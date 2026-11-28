@@ -1,8 +1,9 @@
-# SepsisNet — code release for Revision 4
+# SepsisNet — code release (Revision 5)
 
-Code, tests and scripts for *"An Uncertainty-Aware Deep Learning Baseline for
-Synthetic ICU Sepsis-Status Classification with Structured Alert Escalation"*
-(Dahamou & Daoui). **No real patient data are used.** This is a methodological
+Code, tests and scripts for *"A Reproducible Deep Learning Baseline for
+Synthetic ICU Sepsis-Status Classification with Monte Carlo Dropout and
+Simulated Alert Escalation"*
+(Dahamou, Elbazzazi & Daoui). **No real patient data are used.** This is a methodological
 baseline on synthetic data, not a clinically validated system.
 
 ## Contents
@@ -15,7 +16,14 @@ baseline on synthetic data, not a clinically validated system.
 | `reference/` | Previous (Revision 3) `uncertainty.py` and `mdp_escalation.py`, used only by equivalence tests |
 | `reference_data/` | Revision 3 predictions and multi-seed results, used by tests and the Table 7 check |
 | `table9_provenance/` | Scripts and result files behind the previous version's deterministic vs non-deterministic comparison (manuscript Table 9), with SHA-256 hashes (`PROVENANCE.json`) |
+| `REPRODUCE.md` | **Table/figure map**: for every table and figure, the script, command, configuration, saved files and category (primary 10-seed sweep / illustrative seed-42 run / previous-version analysis / static) |
 | `RELEASE_ARTIFACTS.md` | Trained weights, predictions and results to download (Zenodo) |
+| `README_ZENODO.txt` | Read-me of the Zenodo archive (layout of `runs/`, `diagnostics/`, `results/`) |
+| `LICENSE` | MIT License |
+
+Release tag: `v5.0-revision5` (GitHub, branch `revision5`). Zenodo archive (code +
+trained weights, predictions and result files of every reported run): DOI
+[10.5281/zenodo.24636137](https://doi.org/10.5281/zenodo.24636137). License: MIT (`LICENSE`).
 
 ## Environment
 
@@ -45,6 +53,9 @@ bit-for-bit. The trained weights and predictions of every reported run
 
 ## Commands: every table and figure
 
+`REPRODUCE.md` is the authoritative, checked map from each table and figure to its command and
+saved outputs. Overview:
+
 ```
 # 0. tests
 python -m pytest tests -v
@@ -66,13 +77,48 @@ python scripts/compare_runs.py runs/seed42_pinned_a runs/<other_run> --out resul
 # 4. figures (writes figures/)
 python scripts/regenerate_figures_rev4.py
 
+# 4b. Revision 5 additions (from saved outputs; see REPRODUCE.md for the output paths)
+python scripts/reference_policies.py --runs runs --out <file>.json
+python scripts/sweep_ab_tolerance.py --runs runs --sweep-summary results/sweep_summary.json --out <file>.json
+python scripts/stage3_extra_numbers.py --runs runs --sweep-summary results/sweep_summary.json --out <file>.json
+
 # 5. Table 9 (previous version): provenance only; the non-deterministic sweep is
 #    not re-runnable to identical values by construction. See table9_provenance/.
+python table9_provenance/recompute_table9.py
+python table9_provenance/seeding_evidence.py --sweep-summary results/sweep_summary.json --out <file>.json
 ```
 With the downloaded artifacts (`RELEASE_ARTIFACTS.md`) placed under `runs/`,
 steps 1–2 can be skipped and all tables/figures recomputed from the saved
 predictions (`summarize_sweep.py`, `evaluate_methods.py`, `seed42_detailed.py`,
 `escalation_analysis.py`, `regenerate_figures_rev4.py`).
+
+## Changes in Revision 5 (from the Revision 4 release)
+
+* `REPRODUCE.md` added (table/figure-to-script map, environment, seeding, tolerance).
+* `LICENSE` (MIT) and `README_ZENODO.txt` (read-me of the Zenodo archive) added.
+* `.gitattributes`: files in `table9_provenance/` are stored byte-for-byte (no line-ending
+  conversion), so they match the SHA-256 hashes in `table9_provenance/PROVENANCE.json` on every
+  platform; in the Revision 4 commit their line endings had been converted (content unchanged).
+  `.gitignore` keeps `table9_provenance/as_run_revision3/resume_run.log` despite the `*.log` rule.
+* `scripts/seed42_detailed.py`: bootstrap entries also store the original-sample estimate
+  (`point`); operating points are labelled as test-set (descriptive) thresholds.
+  All other outputs are unchanged.
+* `scripts/regenerate_figures_rev4.py`: manuscript Figure 6 (`fig8_calibration_ci`) plots the
+  original-sample estimate of each metric with its percentile bootstrap 95% interval; the
+  Revision 4 figure plotted and labelled the bootstrap mean (AUPRC 0.671 instead of 0.640).
+  The ROC legend gives the test-set thresholds. Input/output folders are arguments.
+* New: `scripts/reference_policies.py` (alert-all, alert-none and oracle rewards, Reviewer 2),
+  `scripts/sweep_ab_tolerance.py` (reproduces the run a/b tolerance file),
+  `scripts/stage3_extra_numbers.py` and `scripts/bn_diagnostic.py` (previously unreleased
+  producers of numbers in the manuscript; computation unchanged, paths now relative to the
+  release root).
+* `table9_provenance/`: as-run copies of the scripts that produced the previous version's
+  deterministic sweep and their log (`as_run_revision3/`), the copies from the previous code
+  release (`v3.3_release_copy/`), `seeding_evidence.py` and `recompute_table9.py`. The
+  deterministic runs seeded Python `random`, NumPy and TensorFlow; the non-deterministic runs
+  seeded only NumPy and TensorFlow.
+* `scripts/run_sweep.py`: docstring corrected (it attributed NumPy+TF-only seeding to the
+  previous version's seeds 7-42; those runs also seeded Python `random`). No code change.
 
 ## Changes from the previous release (commit c041e0e)
 
@@ -80,7 +126,7 @@ predictions (`summarize_sweep.py`, `evaluate_methods.py`, `seed42_detailed.py`,
   (`bn_mode="inference"` default); the previous behaviour is `bn_mode="batch"`.
 * `mdp_escalation.py`: per-stay counter (`stay_ids`), `alpha` parameter; default unchanged.
 * All runners seed Python's `random` via `keras.utils.set_random_seed` (the previous
-  multi-seed and determinism-check scripts seeded only NumPy and TensorFlow, which is
+  multi-seed and determinism-check scripts in that release seeded only NumPy and TensorFlow, which is
   not sufficient in Keras 3.14.1) and take explicit output folders.
 * `run_authoritative.py`, `run_multiseed_10seed_deterministic.py`,
   `determinism_check_run.py`, `run_multiseed_fast.py` and the previous figure/verification

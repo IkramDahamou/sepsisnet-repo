@@ -1,0 +1,24 @@
+[resume] loaded 4 existing seed(s): [7, 13, 21, 42]
+
+===== seed 55 ===== (elapsed clock: 22:32:10)
+WARNING:tensorflow:TensorFlow GPU support is not available on native Windows for TensorFlow >= 2.11. Even if CUDA/cuDNN are installed, GPU will not be used. Please use WSL2 or the TensorFlow-DirectML plugin.
+{"seed": 55, "test_positives": 18, "CNN_LSTM_deterministic": {"AUROC": 0.8381, "AUPRC": 0.6892}, "CNN_LSTM_MC": {"AUROC": 0.8094, "AUPRC": 0.6717}, "LSTM_only": {"AUROC": 0.8908, "AUPRC": 0.806}, "elapsed_sec": 307.3, "max_epochs": 15, "mc_passes": 50, "determinism_config": {"PYTHONHASHSEED": "0", "TF_ENABLE_ONEDNN_OPTS": "0", "TF_DETERMINISTIC_OPS": "1", "intra_op_threads": 1, "inter_op_threads": 1, "enable_op_determinism": true}, "note": null}
+
+===== seed 67 ===== (elapsed clock: 22:37:18)
+WARNING:tensorflow:5 out of the last 7 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x0000024D82A2DC60> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+WARNING:tensorflow:6 out of the last 9 calls to <function TensorFlowTrainer.make_predict_function.<locals>.one_step_on_data_distributed at 0x0000024D82A2DC60> triggered tf.function retracing. Tracing is expensive and the excessive number of tracings could be due to (1) creating @tf.function repeatedly in a loop, (2) passing tensors with different shapes, (3) passing Python objects instead of tensors. For (1), please define your @tf.function outside of the loop. For (2), @tf.function has reduce_retracing=True option that can avoid unnecessary retracing. For (3), please refer to https://www.tensorflow.org/guide/function#controlling_retracing and https://www.tensorflow.org/api_docs/python/tf/function for  more details.
+{"seed": 67, "test_positives": 18, "CNN_LSTM_deterministic": {"AUROC": 0.933, "AUPRC": 0.8471}, "CNN_LSTM_MC": {"AUROC": 0.9234, "AUPRC": 0.8339}, "LSTM_only": {"AUROC": 0.8927, "AUPRC": 0.8067}, "elapsed_sec": 265.3, "max_epochs": 15, "mc_passes": 50, "determinism_config": {"PYTHONHASHSEED": "0", "TF_ENABLE_ONEDNN_OPTS": "0", "TF_DETERMINISTIC_OPS": "1", "intra_op_threads": 1, "inter_op_threads": 1, "enable_op_determinism": true}, "note": null}
+
+===== seed 79 ===== (elapsed clock: 22:41:43)
+{"seed": 79, "test_positives": 18, "CNN_LSTM_deterministic": {"AUROC": 0.9205, "AUPRC": 0.8175}, "CNN_LSTM_MC": {"AUROC": 0.9052, "AUPRC": 0.7657}, "LSTM_only": {"AUROC": 0.9033, "AUPRC": 0.8577}, "elapsed_sec": 253.1, "max_epochs": 15, "mc_passes": 50, "determinism_config": {"PYTHONHASHSEED": "0", "TF_ENABLE_ONEDNN_OPTS": "0", "TF_DETERMINISTIC_OPS": "1", "intra_op_threads": 1, "inter_op_threads": 1, "enable_op_determinism": true}, "note": null}
+
+===== seed 91 ===== (elapsed clock: 22:45:56)
+{"seed": 91, "test_positives": 18, "CNN_LSTM_deterministic": {"AUROC": 0.7605, "AUPRC": 0.7319}, "CNN_LSTM_MC": {"AUROC": 0.7874, "AUPRC": 0.7441}, "LSTM_only": {"AUROC": 0.8075, "AUPRC": 0.7675}, "elapsed_sec": 251.8, "max_epochs": 15, "mc_passes": 50, "determinism_config": {"PYTHONHASHSEED": "0", "TF_ENABLE_ONEDNN_OPTS": "0", "TF_DETERMINISTIC_OPS": "1", "intra_op_threads": 1, "inter_op_threads": 1, "enable_op_determinism": true}, "note": null}
+
+===== seed 103 ===== (elapsed clock: 22:50:08)
+{"seed": 103, "test_positives": 18, "CNN_LSTM_deterministic": {"AUROC": 0.7797, "AUPRC": 0.7512}, "CNN_LSTM_MC": {"AUROC": 0.7548, "AUPRC": 0.707}, "LSTM_only": {"AUROC": 0.8132, "AUPRC": 0.7803}, "elapsed_sec": 269.6, "max_epochs": 15, "mc_passes": 50, "determinism_config": {"PYTHONHASHSEED": "0", "TF_ENABLE_ONEDNN_OPTS": "0", "TF_DETERMINISTIC_OPS": "1", "intra_op_threads": 1, "inter_op_threads": 1, "enable_op_determinism": true}, "note": null}
+
+===== seed 115 ===== (elapsed clock: 22:54:37)
+{"seed": 115, "test_positives": 18, "CNN_LSTM_deterministic": {"AUROC": 0.8199, "AUPRC": 0.7193}, "CNN_LSTM_MC": {"AUROC": 0.8161, "AUPRC": 0.6648}, "LSTM_only": {"AUROC": 0.8678, "AUPRC": 0.8098}, "elapsed_sec": 244.4, "max_epochs": 15, "mc_passes": 50, "determinism_config": {"PYTHONHASHSEED": "0", "TF_ENABLE_ONEDNN_OPTS": "0", "TF_DETERMINISTIC_OPS": "1", "intra_op_threads": 1, "inter_op_threads": 1, "enable_op_determinism": true}, "note": null}
+
+[done] 10/10 total seeds in file. Saved to C:\Users\ikram\Downloads\SepsisNet_Revision3_Submission (1)\deliverable\scripts\..\multiseed_results_10seed_deterministic.json

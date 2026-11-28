@@ -21,3 +21,6 @@ figures/fig6_*
 figures/fig7_*
 figures/fig8_*
 figures/fig9_*
+
+# Revision 5: provenance log of the previous version (hashed in table9_provenance/PROVENANCE.json)
+!table9_provenance/as_run_revision3/resume_run.log
