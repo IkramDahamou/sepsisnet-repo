@@ -1,4 +1,4 @@
-# Exact versions used for every result in the Revision 4 manuscript (CPU, Windows 11, Python 3.13.1)
+# Exact versions used for every result in the manuscript (Revisions 4 and 5) (CPU, Windows 11, Python 3.13.1)
 tensorflow==2.21.0
 keras==3.14.1
 numpy==2.2.6

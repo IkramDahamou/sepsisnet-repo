@@ -1,0 +1,3 @@
+# Revision 5: provenance files are stored byte-for-byte (no line-ending conversion), so that
+# their SHA-256 hashes match table9_provenance/PROVENANCE.json on every platform.
+table9_provenance/** -text

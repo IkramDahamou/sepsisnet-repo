@@ -35,7 +35,48 @@
       "sha256": "70384bb865b03b6373847370c306358df7ae347eb0e6dc966f38efd2a6cef526",
       "origin": "deliverable/multiseed_deterministic_vs_nondeterministic_comparison.json (v3.3)",
       "mtime": "2026-10-15 13:33"
+    },
+    "as_run_revision3/run_multiseed_10seed_deterministic.py": {
+      "sha256": "013a948e208ae9f3743fc03b5f5754000a8a8f1b3e424612698172f4f990b165",
+      "origin": "C:/Users/ikram/Downloads/SepsisNet_Revision3_Submission (1)/deliverable/scripts/run_multiseed_10seed_deterministic.py",
+      "mtime": "2026-08-08 20:34",
+      "role": "as-run first runner of the deterministic sweep (seeds 7, 13, 21, 42); seeds Python random, NumPy, TF"
+    },
+    "as_run_revision3/run_multiseed_resume.py": {
+      "sha256": "e1d23152dd7717c438c84114e82ef866ddf71f77f7b71762784fc018fb5f75d2",
+      "origin": "C:/Users/ikram/Downloads/SepsisNet_Revision3_Submission (1)/deliverable/scripts/run_multiseed_resume.py",
+      "mtime": "2026-08-10 22:31",
+      "role": "resume runner of the deterministic sweep (seeds 55-115); seeds Python random, NumPy, TF"
+    },
+    "as_run_revision3/resume_run.log": {
+      "sha256": "a9e5fd60d58f20b5a1bf115b73d453341ed831feee6552a93825245d9e654237",
+      "origin": "C:/Users/ikram/Downloads/SepsisNet_Revision3_Submission (1)/deliverable/resume_run.log",
+      "mtime": "2026-08-10 22:58",
+      "role": "console log of the resume run (lists seeds 55-115 and their rows)"
+    },
+    "as_run_revision3/determinism_check_run.py": {
+      "sha256": "e4e5ed327549316ae7942dd8ea5f648225ec99196e721218ffd0a7fa27336eac",
+      "origin": "C:/Users/ikram/Downloads/SepsisNet_Revision3_Submission (1)/deliverable/scripts/determinism_check_run.py",
+      "mtime": "2026-08-08 20:34",
+      "role": "as-run determinism-check script (seeds Python random, NumPy, TF)"
+    },
+    "v3.3_release_copy/run_multiseed_10seed_deterministic.py": {
+      "sha256": "e499085d5ccf5756b58ad1d9d7d0de10398ec438e3b853abeb4d3ee2d472a416",
+      "origin": "deliverable/scripts/run_multiseed_10seed_deterministic.py (v3.3)",
+      "mtime": "2026-10-17 19:10",
+      "role": "copy placed in the v3.3 release / GitHub c041e0e; seeds only NumPy and TF; NOT the version that produced the results"
+    },
+    "v3.3_release_copy/determinism_check_run.py": {
+      "sha256": "e17927cbc7f82c71d11e73cc2055f4e812750909633f8b0e9dace2a378fc8e84",
+      "origin": "deliverable/scripts/determinism_check_run.py (v3.3)",
+      "mtime": "2026-10-17 19:10",
+      "role": "copy placed in the v3.3 release; seeds only NumPy and TF"
     }
   },
-  "note": "Copies only; originals untouched. Copies verified byte-identical to their origins. The non-deterministic sweep is not re-runnable to identical values by construction."
+  "note": "Copies only; originals untouched. Copies verified byte-identical to their origins. The non-deterministic sweep is not re-runnable to identical values by construction. Revision 5: as-run copies of the deterministic-sweep scripts and log added; copies verified byte-identical to their origins.",
+  "revision5_additions": {
+    "seeding_evidence.py": "which generators each set of runs seeded (Reviewer 2, comment 5) -> results/table9_seeding_evidence.json",
+    "recompute_table9.py": "recomputes Table 9 from the two raw files and checks the saved comparison (4 dp)",
+    "finding": "deterministic set: Python random + NumPy + TF seeded for all 10 seeds; non-deterministic set: NumPy + TF only, all 10 seeds"
+  }
 }

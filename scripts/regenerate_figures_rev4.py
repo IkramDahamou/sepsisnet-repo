@@ -1,14 +1,23 @@
-"""Revision 4: regenerate every output-dependent figure from saved files.
+"""Regenerate every output-dependent figure from saved files (Revision 4; Revision 5 changes below).
 
 Inputs (read-only):
   runs/seed42_pinned_a/predictions.npz        official seed-42 run (illustrative)
-  results/seed42_pinned_detailed.json         seed-42 analyses (scripts/seed42_detailed.py)
+  results/seed42_pinned_detailed_rev5.json    seed-42 analyses (scripts/seed42_detailed.py)
   results/sweep_summary.json, runs/sweep_a/   10-seed sweep (primary results)
 Outputs: figures/fig{4a,4b,5,6,7,8,9}_*.{png,pdf}
-(fig2_cnn_lstm and fig3_petri_net are unchanged copies of the Revision 3 files.)
+(fig2_cnn_lstm and fig3_petri_net are static diagrams, copied unchanged from Revision 3.)
 
-Usage:  python scripts/regenerate_figures_rev4.py
+Manuscript numbering: Figure 3 = fig9_multiseed, 4 = fig4a_roc_curve, 5 = fig4b_pr_curve,
+6 = fig8_calibration_ci, 7 = fig5_uncertainty, 8 = fig6_error_detection, 9 = fig7_alpha_sensitivity.
+
+Revision 5: the right panel of fig8_calibration_ci (manuscript Figure 6) plots the ORIGINAL-SAMPLE
+estimate of each metric with its percentile bootstrap 95% interval (Revision 4 plotted and labelled the
+bootstrap mean, which for AUPRC is 0.671 against the original-sample 0.640); the ROC legend gives the
+test-set thresholds of the operating points.
+
+Usage:  python scripts/regenerate_figures_rev4.py [--runs runs] [--results results] [--figdir figures]
 """
+import argparse
 import json
 import os
 
@@ -19,7 +28,12 @@ import numpy as np
 from sklearn.metrics import average_precision_score, precision_recall_curve, roc_auc_score, roc_curve
 
 REV4 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FIG = os.path.join(REV4, "figures")
+_ap = argparse.ArgumentParser()
+_ap.add_argument("--runs", default=os.path.join(REV4, "runs"))
+_ap.add_argument("--results", default=os.path.join(REV4, "results"))
+_ap.add_argument("--figdir", default=os.path.join(REV4, "figures"))
+_args = _ap.parse_args()
+RUNS, RES, FIG = _args.runs, _args.results, _args.figdir
 os.makedirs(FIG, exist_ok=True)
 mpl.rcParams.update({"font.family": "DejaVu Sans", "axes.spines.top": False, "axes.spines.right": False,
                      "axes.grid": True, "grid.alpha": 0.25, "grid.linewidth": 0.6, "axes.titlesize": 12,
@@ -27,9 +41,9 @@ mpl.rcParams.update({"font.family": "DejaVu Sans", "axes.spines.top": False, "ax
                      "savefig.dpi": 220, "savefig.bbox": "tight"})
 BLUE, ORANGE, GRAY, GREEN, RED, PURPLE = "#2b6ba7", "#e07b3f", "#8a8a8a", "#3f8f66", "#c14a4a", "#7a5aa6"
 
-d = np.load(os.path.join(REV4, "runs", "seed42_pinned_a", "predictions.npz"))
-R = json.load(open(os.path.join(REV4, "results", "seed42_pinned_detailed.json")))
-S = json.load(open(os.path.join(REV4, "results", "sweep_summary.json")))
+d = np.load(os.path.join(RUNS, "seed42_pinned_a", "predictions.npz"))
+R = json.load(open(os.path.join(RES, "seed42_pinned_detailed_rev5.json")))
+S = json.load(open(os.path.join(RES, "sweep_summary.json")))
 y = d["yte"].astype(int); p = d["p_mc_corrected"].astype(float); std = d["std_corrected"].astype(float); var = std ** 2
 pl = d["p_mc_legacy"].astype(float); sl = d["std_legacy"].astype(float)
 TAG = "seed 42, single illustrative run"
@@ -50,10 +64,11 @@ ax.plot(fpr, tpr, "-", color=BLUE, lw=2.2, label=f"Corrected MC Dropout  AUROC =
 for target, mkr in zip(["0.8", "0.9", "0.95"], ["o", "s", "D"]):
     o = R["operating_points"][target]
     ax.plot(1 - o["achieved_spec"], o["sens"], mkr, ms=9, color=ORANGE, markeredgecolor="#7a3f18", markeredgewidth=1.2,
-            label=f"Target spec {target}: sens={o['sens']:.2f}, spec={o['achieved_spec']:.2f}")
+            label=f"Target spec {target}: test-set threshold {o['thr']:.3f}, sens={o['sens']:.2f}, spec={o['achieved_spec']:.2f}")
 ax.set_xlabel("False Positive Rate (1 − Specificity)"); ax.set_ylabel("True Positive Rate (Sensitivity)")
 ax.set_title(f"ROC curve ({TAG})", fontsize=11)
-ax.set_xlim(-0.02, 1.02); ax.set_ylim(-0.02, 1.02); ax.set_aspect("equal"); ax.legend(loc="lower right", fontsize=8.5)
+ax.set_xlim(-0.02, 1.02); ax.set_ylim(-0.02, 1.02); ax.set_aspect("equal")
+ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.14), fontsize=8.5, ncol=1)
 save("fig4a_roc_curve")
 
 # ---- PR ----
@@ -83,7 +98,7 @@ plt.tight_layout(); save("fig5_uncertainty")
 # ---- Error detection: sigma vs baseline ----
 E = R["error_detection"]; yp = (p >= 0.5).astype(int); correct = yp == y
 fig, axes = plt.subplots(1, 2, figsize=(12, 4.6))
-ax = axes[0]; data = [var[correct], var[~correct]]
+ax = axes[0]; data = [std[correct], std[~correct]]
 bp = ax.boxplot(data, tick_labels=[f"Correct\n(n={int(correct.sum())})", f"Wrong\n(n={int((~correct).sum())})"], widths=0.55,
                 patch_artist=True, showfliers=False, medianprops=dict(color="black", lw=1.6))
 for patch, c in zip(bp["boxes"], [GREEN, RED]):
@@ -91,8 +106,9 @@ for patch, c in zip(bp["boxes"], [GREEN, RED]):
 rng = np.random.default_rng(1)
 for i, (arr, c) in enumerate(zip(data, [GREEN, RED])):
     ax.scatter(np.full(len(arr), i + 1.0) + rng.normal(0, 0.05, len(arr)), arr, s=24, alpha=0.65, color=c, edgecolor="white", linewidth=0.4)
-ax.set_ylabel("Predictive variance σ²")
-ax.set_title(f"AUROC(error | σ²) = {E['AUROC_error_from_variance']:.3f};  baseline AUROC(error | −|p−0.5|) = "
+ax.set_ylabel("Predictive standard deviation σ̂")
+# AUROC from sigma equals AUROC from sigma^2 (rank-based, monotone transform)
+ax.set_title(f"AUROC(error | σ̂) = {E['AUROC_error_from_variance']:.3f};  baseline AUROC(error | −|p−0.5|) = "
              f"{E['AUROC_error_baseline_neg_abs_p_minus_0.5']:.3f}", fontsize=10)
 ax = axes[1]
 order_s = np.argsort(std); order_b = np.argsort(np.abs(p - 0.5))[::-1]
@@ -136,18 +152,21 @@ ax.set_xlabel("Mean predicted probability"); ax.set_ylabel("Observed frequency o
 ax.set_title(f"Reliability  |  ECE = {R['calibration']['ECE']:.3f}  |  Brier = {R['calibration']['Brier']:.3f}", fontsize=10.5)
 ax.set_xlim(-0.02, 1.02); ax.set_ylim(-0.02, 1.02); ax.set_aspect("equal"); ax.legend(loc="upper left", fontsize=9)
 ax = axes[1]; mo = ["AUROC", "AUPRC", "Sens", "Spec", "PPV", "NPV"]
-mn = np.array([ci[m]["mean"] for m in mo]); lo = np.array([ci[m]["lo"] for m in mo]); hi = np.array([ci[m]["hi"] for m in mo])
-ax.errorbar(mn, np.arange(6), xerr=[mn - lo, hi - mn], fmt="o", ms=9, color=BLUE, ecolor=GRAY, elinewidth=2.2, capsize=5)
+# Revision 5: marker = original-sample estimate (all 76 test stays); bar = percentile bootstrap 95% interval
+pt = np.array([ci[m]["point"] for m in mo]); lo = np.array([ci[m]["lo"] for m in mo]); hi = np.array([ci[m]["hi"] for m in mo])
+assert np.all((lo <= pt) & (pt <= hi))
+ax.errorbar(pt, np.arange(6), xerr=[pt - lo, hi - pt], fmt="o", ms=9, color=BLUE, ecolor=GRAY, elinewidth=2.2, capsize=5)
 for i in range(6):
-    ax.text(min(hi[i] + 0.02, 1.0), i, f"{mn[i]:.2f} [{lo[i]:.2f}, {hi[i]:.2f}]", va="center", fontsize=9.5)
-ax.set_yticks(range(6)); ax.set_yticklabels(mo); ax.set_xlabel("Value (95% bootstrap CI, n = 2000; threshold 0.5)")
-ax.set_xlim(0, 1.3); ax.invert_yaxis()
-plt.suptitle(f"Calibration and bootstrap CIs, corrected MC Dropout ({TAG})", fontsize=12, y=1.02)
+    ax.text(hi[i] + 0.03, i, f"{pt[i]:.3f} [{lo[i]:.3f}, {hi[i]:.3f}]", va="center", fontsize=9.5)
+ax.set_yticks(range(6)); ax.set_yticklabels(["AUROC", "AUPRC", "Sens (0.5)", "Spec (0.5)", "PPV (0.5)", "NPV (0.5)"])
+ax.set_xlabel("Original-sample estimate [percentile bootstrap 95% CI, 2000 resamples]")
+ax.set_xlim(0, 1.5); ax.set_xticks([0, 0.2, 0.4, 0.6, 0.8, 1.0]); ax.invert_yaxis()
+plt.suptitle(f"Calibration and bootstrap 95% intervals, corrected MC Dropout ({TAG})", fontsize=12, y=1.02)
 plt.tight_layout(); save("fig8_calibration_ci")
 
 # ---- NEW fig9: 10-seed per-seed results (primary) ----
 seeds = [str(s) for s in S["seeds_planned"]]
-M = {s: json.load(open(os.path.join(REV4, "runs", "sweep_a", f"seed_{s}", "metrics.json")))["methods"] for s in seeds}
+M = {s: json.load(open(os.path.join(RUNS, "sweep_a", f"seed_{s}", "metrics.json")))["methods"] for s in seeds}
 meth = [("bilstm_only", "BiLSTM-only"), ("deterministic", "CNN-BiLSTM\ndeterministic"), ("legacy_mc", "Legacy MC"), ("corrected_mc", "Corrected MC")]
 fig, axes = plt.subplots(1, 3, figsize=(15, 4.6))
 for ax, k, lab in ((axes[0], "AUROC", "AUROC"), (axes[1], "AUPRC", "AUPRC")):
